@@ -1,8 +1,19 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
+use App\Jobs\RunChecksJob;
+use App\Jobs\RunSslChecksJob;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Проверка API — каждую минуту
+Schedule::job(new RunChecksJob())
+    ->everyMinute()
+    ->name('checks')
+    ->withoutOverlapping(5)
+    ->onOneServer();
+
+// Проверка SSL — раз в час
+Schedule::job(new RunSslChecksJob())
+    ->hourly()
+    ->name('ssl-checks')
+    ->withoutOverlapping(10)
+    ->onOneServer();
